@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AI Image Colorizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/colorizer" class="nav-brand">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21,15 16,10 5,21" />
+                </svg>
+                <span>AI Colorizer</span>
+            </a>
+
+            <div class="nav-tabs">
+                <a href="/colorizer" class="nav-tab">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21,15 16,10 5,21" />
+                    </svg>
+                    Colorizer
+                </a>
+                <a href="/dashboard" class="nav-tab active">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    Dashboard
+                </a>
+            </div>
+
+            <div class="nav-right">
+                <div class="user-avatar">{{ user.name[0].upper() }}</div>
+                <span class="user-name">{{ user.name }}</span>
+                <a href="/" class="logout-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="profile-card">
+                <div class="profile-avatar-large">{{ user.name[0].upper() }}</div>
+                <h3 class="profile-name">{{ user.name }}</h3>
+                <p class="profile-email">{{ user.email }}</p>
+
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="stat-number">{{ stats.total }}</div>
+                        <div class="stat-text">Total Images</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="stat-number">{{ stats.success_rate }}%</div>
+                        <div class="stat-text">Success Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="billing-card">
+                <div class="billing-header">
+                    <h4>Billing & Credits</h4>
+                    <span class="plan-badge">{{ billing.plan }}</span>
+                </div>
+                <div class="credits-section">
+                    <div class="credits-label">Available Credits</div>
+                    <div class="credits-amount">{{ billing.credits }}</div>
+                    <div class="credits-bar">
+                        <div class="credits-fill" data-width="{{ billing.credits_percentage }}"></div>
+                    </div>
+                </div>
+                <button class="btn-top-up">Top Up Credits</button>
+                <div class="next-billing">Next billing: {{ billing.next_billing }}</div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon stat-icon-purple">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <polyline points="21,15 16,10 5,21" />
+                            </svg>
+                        </div>
+                        <span class="stat-trend positive">+12%</span>
+                    </div>
+                    <div class="stat-value">{{ stats.total }}</div>
+                    <div class="stat-label">Total Images Processed</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon stat-icon-green">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                        </div>
+                        <span class="stat-trend positive">+5%</span>
+                    </div>
+                    <div class="stat-value">{{ stats.success_rate }}%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon stat-icon-blue">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                                <polyline points="17 6 23 6 23 12" />
+                            </svg>
+                        </div>
+                        <span class="stat-trend negative">-0.3s</span>
+                    </div>
+                    <div class="stat-value">{{ stats.avg_processing_time }}s</div>
+                    <div class="stat-label">Avg. Processing Time</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon stat-icon-yellow">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                            </svg>
+                        </div>
+                        <span class="stat-trend positive">+2.5</span>
+                    </div>
+                    <div class="stat-value">{{ stats.avg_quality }}</div>
+                    <div class="stat-label">Avg. Quality Score</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3>Processing Time Trend</h3>
+                        <select class="time-range-select">
+                            <option>Last 7 days</option>
+                            <option>Last 30 days</option>
+                            <option>Last 90 days</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="processingChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3>Quality Distribution</h3>
+                        <select class="time-range-select">
+                            <option>All time</option>
+                            <option>This month</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="qualityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <div class="header-left">
+                        <h3>Colorization History</h3>
+                        <span class="record-count">{{ history|length }} records</span>
+                    </div>
+                    <div class="header-right">
+                        <div class="search-box">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="11" cy="11" r="8" />
+                                <path d="m21 21-4.35-4.35" />
+                            </svg>
+                            <input type="text" id="searchInput" placeholder="Search images...">
+                        </div>
+                        <button class="btn-export">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            Export
+                        </button>
+                    </div>
+                </div>
+
+                {% if history %}
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Image Name</th>
+                                <th>Dimensions</th>
+                                <th>Processing Time</th>
+                                <th>Quality Score</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in history %}
+                            <tr class="table-row">
+                                <td>
+                                    <div class="date-cell">
+                                        <div class="date">{{ item.date }}</div>
+                                        <div class="time">{{ item.time }}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="filename-cell">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                            <circle cx="8.5" cy="8.5" r="1.5" />
+                                            <polyline points="21,15 16,10 5,21" />
+                                        </svg>
+                                        <span title="{{ item.original_filename }}">{{ item.original_filename }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="mono-text">{{ item.width }}x{{ item.height }}</span>
+                                </td>
+                                <td>
+                                    <span class="mono-text">{{ item.processing_time }}s</span>
+                                </td>
+                                <td>
+                                    {% if item.status == 'success' %}
+                                    <div
+                                        class="quality-badge quality-{{ 'high' if item.quality_score >= 80 else ('medium' if item.quality_score >= 60 else 'low') }}">
+                                        {{ item.quality_score }}
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ item.status }}">{{ item.status }}</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        {% if item.status == 'success' %}
+                                        <a href="/static/results/{{ item.filename }}" target="_blank" class="action-btn"
+                                            title="View">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </svg>
+                                        </a>
+                                        <a href="/static/results/{{ item.filename }}" download class="action-btn"
+                                            title="Download">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2">
+                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                                <polyline points="7 10 12 15 17 10" />
+                                                <line x1="12" y1="15" x2="12" y2="3" />
+                                            </svg>
+                                        </a>
+                                        {% else %}
+                                        <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21,15 16,10 5,21" />
+                    </svg>
+                    <h4>No colorizations yet</h4>
+                    <p>Start colorizing images to see your history here</p>
+                    <a href="/colorizer" class="btn-primary">Go to Colorizer</a>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+    <script>
+        // Simple script to set credits bar width
+        document.querySelectorAll('.credits-fill').forEach(bar => {
+            bar.style.width = bar.getAttribute('data-width') + '%';
+        });
+    </script>
+</body>
+
+</html>
